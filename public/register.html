@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Register | SkillsBridge</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">Skills<span>Bridge</span></a>
+  <nav>
+    <a href="projects.html">Projects</a>
+    <a href="services.html">Services</a>
+    <a href="profile.html">My Profile</a>
+    <a href="dashboard.html">Dashboard</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="login-link" href="login.html" id="auth-link">Login</a>
+    <a class="btn small" href="register.html">Join now</a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="auth-wrap">
+    <div class="auth-intro">
+      <span class="eyebrow">Join the community</span>
+      <h1>Make your skills<br><em>count.</em></h1>
+      <p>One account can work as a client and a freelancer. You can switch your mode from the dashboard.</p>
+    </div>
+
+    <form class="panel form" id="register-form" novalidate>
+      <h2>Create account</h2>
+      <label>Full name
+        <input name="name" required minlength="2" autocomplete="name">
+      </label>
+      <label>Email address
+        <input type="email" name="email" required autocomplete="email">
+      </label>
+      <label>Password
+        <input type="password" name="password" required minlength="8" autocomplete="new-password">
+      </label>
+      <label>Account mode
+        <select name="role">
+          <option value="both">Client + Freelancer</option>
+          <option value="freelancer">Freelancer</option>
+          <option value="client">Client</option>
+        </select>
+      </label>
+      <button class="btn full" type="submit" id="register-btn">Create free account</button>
+      <p class="form-message" id="form-message" aria-live="polite"></p>
+      <p class="muted">Already registered? <a href="login.html">Login</a></p>
+    </form>
+  </section>
+</main>
+
+<footer class="footer">
+  SkillsBridge · Beyond Freelancing
+  <span>Your Skills, Your Opportunities, Your Growth.</span>
+</footer>
+
+<script src="assets/js/app.js?v=20261223-3"></script>
+
+<!-- ✅ Register handler -->
+<script>
+(function () {
+  const form = document.getElementById('register-form');
+  const msg  = document.getElementById('form-message');
+  const btn  = document.getElementById('register-btn');
+  if (!form) return;
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const payload = {
+      name:     form.name.value.trim(),
+      email:    form.email.value.trim(),
+      password: form.password.value,
+      role:     form.role.value
+    };
+
+    // Client-side validation
+    if (payload.name.length < 2) {
+      msg.style.color = '#c0392b';
+      msg.textContent = 'Please enter your full name (2+ characters).';
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(payload.email)) {
+      msg.style.color = '#c0392b';
+      msg.textContent = 'Please enter a valid email address.';
+      return;
+    }
+    if (payload.password.length < 8) {
+      msg.style.color = '#c0392b';
+      msg.textContent = 'Password must be at least 8 characters.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Creating account...';
+    msg.style.color = '';
+    msg.textContent = '';
+
+    try {
+      const res = await fetch('api/register.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      let data;
+      try { data = await res.json(); }
+      catch { throw new Error('Server did not return JSON. Check api/register.php path.'); }
+
+      if (res.ok && data.ok) {
+        msg.style.color = '#27ae60';
+        msg.textContent = 'Account created! Redirecting to profile...';
+        
+        setTimeout(() => { window.location.href = 'profile.html'; }, 400);
+      } else {
+        msg.style.color = '#c0392b';
+        msg.textContent = data.message || 'Could not create account.';
+        btn.disabled = false;
+        btn.textContent = 'Create free account';
+      }
+    } catch (err) {
+      console.error('[register] error:', err);
+      msg.style.color = '#c0392b';
+      msg.textContent = err.message || 'Network error. Please try again.';
+      btn.disabled = false;
+      btn.textContent = 'Create free account';
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

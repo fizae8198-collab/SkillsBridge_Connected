@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard | SkillsBridge</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .client-view, .freelancer-view { display: none; }
+    .admin-view { display: none; }
+    body.is-client .client-view { display: block !important; }
+    body.is-client .freelancer-view { display: none !important; }
+    body.is-freelancer .freelancer-view { display: block !important; }
+    body.is-freelancer .client-view { display: none !important; }
+    body.is-admin .admin-view { display: block !important; }
+    body.is-admin .client-view, body.is-admin .freelancer-view { display: none !important; }
+
+    .dash-table { width:100%; text-align:left; border-collapse: collapse; margin-top: 10px; }
+    .dash-table th, .dash-table td { padding: 12px; border-bottom: 1px solid #ddd; }
+    .btn-sm { padding: 6px 12px; border-radius: 4px; border: none; cursor: pointer; color: white; font-weight: bold; }
+    .btn-accept { background: #27ae60; }
+    .btn-reject { background: #c0392b; }
+    .btn-primary { background: #3498db; }
+    .btn-warning { background: #f39c12; }
+    .milestone-panel { margin-top: 14px; padding-top: 10px; border-top: 1px solid #ddd; }
+    .milestone-row { padding: 10px 0; border-bottom: 1px solid #eee; }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">Skills<span>Bridge</span></a>
+  <nav>
+    <a href="projects.html">Projects</a>
+    <a href="services.html">Services</a>
+    <a href="profile.html">My Profile</a>
+    <a href="dashboard.html">Dashboard</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="login-link" href="login.html" id="auth-link">Login</a>
+    <a class="btn small" href="register.html" id="join-link">Join now</a>
+  </div>
+</header>
+
+<main class="container">
+  <section id="loading-state" class="page-heading">
+    <h1>Loading...</h1>
+  </section>
+
+  <div id="dashboard-content" style="display:none;">
+
+    <section class="page-heading">
+      <span class="eyebrow">Your workspace</span>
+      <h1>Welcome, <em id="welcome-name">there</em>.</h1>
+      <p id="mode-message"></p>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="panel">
+        <h2>Account mode</h2>
+        <p id="user-role" class="muted"></p>
+        <button class="btn ghost" id="switch-mode" type="button">Switch mode</button>
+      </section>
+      <section class="panel">
+        <h2>Payment protection</h2>
+        <p>Demo only: the client funds 50% into escrow first. After each submitted stage is approved, the freelancer receives 90% in their SkillsBridge wallet; 10% is recorded as platform commission. Real bank/card payments and withdrawals are not connected.</p>
+      </section>
+
+      <section class="panel client-view">
+        <h2>Client Actions</h2>
+        <div class="quick-links">
+          <a href="projects.html#post-project">Post a project</a>
+          <a href="projects.html">Find Freelancers</a>
+        </div>
+      </section>
+
+      <section class="panel freelancer-view">
+        <h2>Freelancer Actions</h2>
+        <div class="quick-links">
+          <a href="projects.html">Browse projects</a>
+          <a href="profile.html">Edit Skills & Profile</a>
+          <a href="services.html">My Services</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- Wallet section (both modes) -->
+    <section class="section">
+      <h2>Wallet</h2>
+      <div id="wallet-box" class="panel"><p>Loading wallet...</p></div>
+      <button class="btn" onclick="topUp()" style="margin-top:10px;">Wallet Top-Up (Demo)</button>
+    </section>
+
+    <!-- Notifications (both modes) -->
+    <section class="section">
+      <h2>Notifications</h2>
+      <div id="notif-box" class="panel"><p>Loading...</p></div>
+    </section>
+
+    <!-- Disputes (both modes) -->
+    <section class="section">
+      <h2>Disputes</h2>
+      <div id="disputes-box" class="panel"><p>Loading...</p></div>
+    </section>
+
+    <section class="section admin-view">
+      <h2>Admin dispute review</h2>
+      <div id="admin-disputes-box" class="panel"><p>Loading...</p></div>
+    </section>
+
+    <!-- Client only -->
+    <div class="client-view">
+      <section class="section">
+        <h2>My posted projects</h2>
+        <div id="my-projects" class="project-grid"><p>Loading...</p></div>
+      </section>
+
+      <section class="section">
+        <h2>Applications received</h2>
+        <div id="received-applications" class="table-wrap"><p>Loading...</p></div>
+      </section>
+    </div>
+
+    <!-- Freelancer only -->
+    <div class="freelancer-view">
+      <section class="section">
+        <h2>My applications</h2>
+        <div id="my-applications" class="table-wrap"><p>Loading...</p></div>
+      </section>
+
+      <section class="section">
+        <h2>My services</h2>
+        <div id="my-services" class="project-grid"><p>Loading...</p></div>
+      </section>
+    </div>
+
+    <button class="btn danger" id="logout-btn" style="margin-top:20px;">Logout</button>
+  </div>
+</main>
+
+<!-- Review Modal -->
+<div id="review-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center;">
+  <div class="panel" style="width:90%;max-width:400px;background:#fff;padding:20px;border-radius:8px;">
+    <h3>Leave a Review</h3>
+    <p id="review-proj-title" style="margin-bottom:15px;font-size:14px;"></p>
+    <label>Rating</label>
+    <select id="review-rating" style="width:100%;padding:8px;margin-bottom:15px;">
+      <option value="5">5 - Excellent</option>
+      <option value="4">4 - Good</option>
+      <option value="3">3 - Average</option>
+      <option value="2">2 - Poor</option>
+      <option value="1">1 - Terrible</option>
+    </select>
+    <label>Comment</label>
+    <textarea id="review-comment" rows="3" style="width:100%;padding:8px;margin-bottom:15px;"></textarea>
+    <div style="display:flex;gap:10px;">
+      <button class="btn" id="submit-review-btn" style="flex:1;background:#27ae60;color:white;">Submit</button>
+      <button class="btn ghost" onclick="document.getElementById('review-modal').style.display='none'" style="flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="chatbot-widget" style="position:fixed;bottom:20px;right:20px;z-index:9999;">
+  <button id="chat-toggle" type="button" aria-label="Open SkillsBridge helper" style="width:56px;height:56px;border-radius:50%;background:#6366f1;color:white;border:none;font-size:24px;cursor:pointer;">?</button>
+  <div id="chat-box" style="display:none;width:320px;height:400px;background:#1e293b;border-radius:12px;margin-top:10px;flex-direction:column;border:1px solid #334155;overflow:hidden;">
+    <div style="padding:12px;background:#0f172a;font-weight:bold;color:white;">SkillsBridge Helper</div>
+    <div id="chat-messages" role="log" aria-live="polite" style="flex:1;overflow-y:auto;padding:12px;font-size:14px;"></div>
+    <form id="chat-form" style="display:flex;padding:8px;gap:8px;">
+      <input id="chat-input" aria-label="Ask SkillsBridge Helper" placeholder="Ask about projects or payments..." style="flex:1;min-width:0;padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:white;">
+      <button id="chat-send" type="submit" style="padding:8px 14px;background:#6366f1;color:white;border:none;border-radius:6px;cursor:pointer;">Send</button>
+    </form>
+  </div>
+</div>
+
+<footer class="footer">
+  SkillsBridge - Beyond Freelancing
+</footer>
+
+<script src="assets/js/app.js?v=20261223-3"></script>
+
+<script>
+// Dashboard page-specific logic
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!document.getElementById('welcome-name')) return;
+
+  try {
+    const me = await request('me.php');
+    const mode = me.user.active_mode || 'freelancer';
+
+    document.getElementById('welcome-name').textContent = me.user.name || 'there';
+    document.getElementById('user-role').textContent = `Role: ${me.user.role} | Mode: ${mode.toUpperCase()}`;
+    document.body.classList.add('is-' + mode);
+    if (me.user.role === 'admin') {
+      document.body.classList.add('is-admin');
+      document.getElementById('switch-mode').style.display = 'none';
+    } else if (me.user.role !== 'both') {
+      document.getElementById('switch-mode').style.display = 'none';
+    }
+
+    document.getElementById('mode-message').textContent = mode === 'client'
+      ? 'You are in Client mode. Manage projects and hire talent.'
+      : 'You are in Freelancer mode. Find work and track applications.';
+
+    // Load client data
+    if (mode === 'client') {
+      const pData = await request('my-projects.php');
+      document.getElementById('my-projects').innerHTML = pData.projects.length
+        ? (await Promise.all(pData.projects.map(async p => {
+            return card(p).replace('</article>', `<div class="milestone-panel">${await milestonePanel(p.id, 'client')}</div></article>`);
+          }))).join('')
+        : '<p>No projects yet.</p>';
+
+      const aData = await request('applications.php');
+      if (aData.applications.length) {
+        let html = '<table class="dash-table"><tr><th>Freelancer</th><th>Project</th><th>Status</th><th>Action</th></tr>';
+        aData.applications.forEach(x => {
+          let action = '';
+          if (x.status === 'Pending' || x.status === 'Shortlisted') {
+            action = `<button class="btn-sm btn-accept" onclick="updateApp(${x.id}, 'Accepted')">Accept</button>
+                      <button class="btn-sm btn-reject" onclick="updateApp(${x.id}, 'Rejected')">Reject</button>`;
+          } else if (x.status === 'Accepted') {
+            action = '<span style="color:green">Hired</span>';
+          } else {
+            action = '<span style="color:red">Rejected</span>';
+          }
+          html += `<tr>
+            <td><a href="public-profile.html?id=${x.applicant_user_id}" style="color:#6366f1;font-weight:bold;">${safe(x.freelancer_name)}</a></td>
+            <td>${safe(x.project_title)}<br><small>${safe(x.cover_message || 'No proposal message')}</small><br><small>Offer: PKR ${safe(x.expected_price || 'Not specified')}</small></td>
+            <td>${x.project_status || x.status}</td>
+            <td>${action}</td>
+          </tr>`;
+        });
+        document.getElementById('received-applications').innerHTML = html + '</table>';
+      } else {
+        document.getElementById('received-applications').innerHTML = '<p>No applications received.</p>';
+      }
+    } else {
+      // Load freelancer data
+      const aData = await request('applications.php');
+      if (aData.applications.length) {
+        let html = '<table class="dash-table"><tr><th>Project</th><th>Status</th><th>Action</th></tr>';
+        for (const x of aData.applications) {
+          let action = '';
+          if (x.status === 'Accepted') {
+            action = '<span style="color:green">Hired</span>';
+          } else {
+            action = `<span style="color:${x.status === 'Rejected' ? 'red' : 'orange'}">${x.status}</span>`;
+          }
+          html += `<tr><td>${safe(x.project_title)}</td><td>${x.status}</td><td>${action}</td></tr>`;
+          if (x.status === 'Accepted') {
+            html += `<tr><td colspan="3"><div class="milestone-panel">${await milestonePanel(x.project_id, 'freelancer')}</div></td></tr>`;
+          }
+        }
+        document.getElementById('my-applications').innerHTML = html + '</table>';
+      } else {
+        document.getElementById('my-applications').innerHTML = '<p>No applications yet.</p>';
+      }
+      const sData = await request('services.php');
+      if (sData.services) {
+        document.getElementById('my-services').innerHTML = sData.services.length
+          ? sData.services.map(s => `
+              <article class="project-card">
+                <small>${safe(s.category)}</small>
+                <h3>${safe(s.title)}</h3>
+                <b>PKR ${s.price}</b>
+              </article>`).join('')
+          : '<p>No services yet.</p>';
+      }
+    }
+    if (me.user.role === 'admin') await loadAdminDisputes();
+
+    document.getElementById('loading-state').style.display = 'none';
+    document.getElementById('dashboard-content').style.display = 'block';
+  } catch (err) {
+    if (/log[\s_-]*in|unauthori|session|auth/i.test(err.message)) location.href = 'login.html';
+    else alert(err.message);
+  }
+});
+
+// Global action functions
+window.updateApp = async function(id, status) {
+  if (!confirm('Are you sure?')) return;
+  try {
+    await request('applications.php', 'PATCH', {id, status});
+  } catch (error) {
+    alert(error.message);
+    return;
+  }
+  location.reload();
+};
+
+async function milestonePanel(projectId, mode) {
+  const data = await request('milestones.php?project_id=' + encodeURIComponent(projectId));
+  if (!data.milestones.length) return '<p>Hire a freelancer to create the two 50% payment stages.</p>';
+  return data.milestones.map((m, index) => {
+    let action = '';
+    if (mode === 'client' && m.status === 'pending') {
+      const previousReleased = data.milestones.slice(0, index).every(previous => previous.status === 'released' || previous.status === 'split');
+      action = previousReleased
+        ? `<button class="btn-sm btn-primary" data-milestone-action="fund" data-id="${m.id}">Fund ${safe(m.title)}</button>`
+        : '<span>Available after the previous stage is released.</span>';
+    } else if (mode === 'client' && m.status === 'submitted') {
+      action = `<button class="btn-sm btn-accept" data-milestone-action="release" data-id="${m.id}">Approve & release</button>`;
+    } else if (mode === 'freelancer' && m.status === 'funded') {
+      action = `<button class="btn-sm btn-primary" data-milestone-action="submit" data-id="${m.id}">Submit this stage</button>`;
+    } else if (['funded','submitted'].includes(m.status)) {
+      action = `<button class="btn-sm btn-warning" data-milestone-action="dispute" data-project="${projectId}" data-id="${m.id}">Open dispute</button>`;
+    }
+    return `<div class="milestone-row"><b>${safe(m.title)}</b> — PKR ${safe(m.amount)} — ${safe(m.status)} ${action}</div>`;
+  }).join('');
+}
+
+document.addEventListener('click', async event => {
+  const button = event.target.closest('[data-milestone-action]');
+  if (!button) return;
+  const action = button.dataset.milestoneAction;
+  try {
+    if (action === 'dispute') {
+      const reason = prompt('Describe the issue:');
+      if (!reason) return;
+      await request('disputes.php', 'POST', {
+        project_id: Number(button.dataset.project),
+        milestone_id: Number(button.dataset.id),
+        reason
+      });
+    } else if (action === 'submit') {
+      await request('milestones.php', 'PATCH', {milestone_id: Number(button.dataset.id)});
+    } else {
+      await request('wallet.php', 'POST', {action, milestone_id: Number(button.dataset.id)});
+    }
+    location.reload();
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+async function loadAdminDisputes() {
+  const box = document.getElementById('admin-disputes-box');
+  try {
+    const result = await request('admin-disputes.php');
+    box.innerHTML = result.disputes.length ? result.disputes.map(d => `
+      <article class="milestone-row">
+        <b>${safe(d.project_title)}</b> — ${safe(d.status)}<br>
+        <p>${safe(d.reason)}</p>
+        ${d.evidence ? `<p>Evidence: ${safe(d.evidence)}</p>` : ''}
+        ${d.status === 'open' ? `<button class="btn-sm btn-accept" data-resolve="${d.id}" data-decision="resolved_release">Release</button>
+          <button class="btn-sm btn-reject" data-resolve="${d.id}" data-decision="resolved_refund">Refund</button>
+          <button class="btn-sm btn-warning" data-resolve="${d.id}" data-decision="resolved_split">Split 50/50</button>` : ''}
+      </article>`).join('') : '<p>No disputes to review.</p>';
+  } catch (error) {
+    box.innerHTML = `<p style="color:red">${safe(error.message)}</p>`;
+  }
+}
+
+document.addEventListener('click', async event => {
+  const button = event.target.closest('[data-resolve]');
+  if (!button) return;
+  const note = prompt('Explain the admin decision:');
+  if (!note) return;
+  try {
+    await request('admin-disputes.php', 'PATCH', {
+      id: Number(button.dataset.resolve),
+      status: button.dataset.decision,
+      admin_decision: note
+    });
+    location.reload();
+  } catch (error) {
+    alert(error.message);
+  }
+});
+</script>
+
+</body>
+</html>

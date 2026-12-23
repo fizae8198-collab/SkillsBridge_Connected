@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Projects | SkillsBridge</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">Skills<span>Bridge</span></a>
+  <nav>
+    <a href="projects.html">Projects</a>
+    <a href="services.html">Services</a>
+    <a href="profile.html">My Profile</a>
+    <a href="dashboard.html">Dashboard</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="login-link" href="login.html" id="auth-link">Login</a>
+    <a class="btn small" href="register.html" id="join-link">Join now</a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="page-heading">
+    <span class="eyebrow">Opportunities</span>
+    <h1>Find work that<br><em>fits your skills.</em></h1>
+    <p>Search projects and check your skill match.</p>
+  </section>
+
+  <div class="toolbar">
+    <input id="project-search" placeholder="Search title, skills or keywords">
+    <select id="project-level-filter" class="form-control" style="width: auto; display: inline-block; margin-left: 10px; padding: 8px; border-radius: 5px; border: 1px solid #ccc;">
+      <option value="">All Levels</option>
+      <option value="Beginner">Beginner Friendly 🌱</option>
+      <option value="Intermediate">Intermediate</option>
+      <option value="Expert">Expert</option>
+    </select>
+    <button class="btn" id="search-projects">Search projects</button>
+  </div>
+
+  <div id="projects-list" class="project-grid"></div>
+
+  <section class="section" id="post-project">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">For clients</span>
+        <h2>Post a project</h2>
+      </div>
+    </div>
+    
+    <form id="project-form" class="panel form two-col">
+      <label>Project title<input name="title" required></label>
+      <label>Category
+        <select name="category">
+          <option>Web Development</option>
+          <option>Graphic Design</option>
+          <option>Content Writing</option>
+          <option>Video Editing</option>
+          <option>Data Entry</option>
+        </select>
+      </label>
+      <label>Budget (PKR)<input name="budget" type="number" min="2" required></label>
+      <label>Deadline<input name="deadline" type="date"></label>
+      <label>Level
+        <select name="level">
+          <option>Beginner</option>
+          <option>Intermediate</option>
+          <option>Expert</option>
+        </select>
+      </label>
+      <label>Required skills (comma separated)<input name="skills" placeholder="HTML, CSS, JavaScript"></label>
+      
+      <label class="wide">Description<textarea name="description" rows="4" required></textarea></label>
+      
+      <!-- ✅ File Upload Input -->
+      <label class="wide">Attach File (Image or PDF) - Optional
+        <input type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf" style="background: #0f172a; padding: 10px; border: 1px solid #334155; border-radius: 5px; color: white; width: 100%;">
+      </label>
+      
+      <button class="btn">Publish project</button>
+      <p class="form-message" id="project-message"></p>
+    </form>
+  </section>
+
+</main>
+
+<footer class="footer">
+  SkillsBridge · Beyond Freelancing 
+  <span>Your Skills, Your Opportunities, Your Growth.</span>
+</footer>
+
+<script src="assets/js/app.js?v=20261223-3"></script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Profile | SkillsBridge</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; margin-top: 15px; }
+    .port-card { background: #1e293b; padding: 15px; border-radius: 8px; border: 1px solid #334155; }
+    .port-card h4 { margin: 0 0 10px 0; color: #f8fafc; }
+    .port-card p { color: #94a3b8; font-size: 14px; margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">Skills<span>Bridge</span></a>
+  <nav>
+    <a href="projects.html">Projects</a>
+    <a href="services.html">Services</a>
+    <a href="profile.html">My Profile</a>
+    <a href="dashboard.html">Dashboard</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="login-link" href="login.html" id="auth-link">Login</a>
+    <a class="btn small" href="register.html" id="join-link">Join now</a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="page-heading">
+    <span class="eyebrow">Portfolio first</span>
+    <h1>Show what you<br><em>can actually do.</em></h1>
+  </section>
+
+  <form id="profile-form" class="panel form two-col">
+    <label class="wide">Short bio
+      <textarea name="bio" rows="3"></textarea>
+    </label>
+    <label>City
+      <input name="city">
+    </label>
+    <label>Country
+      <input name="country" value="Pakistan">
+    </label>
+    <label>Education
+      <input name="education">
+    </label>
+    <label>Experience level
+      <select name="experience_level">
+        <option value="Beginner">Beginner</option>
+        <option value="Intermediate">Intermediate</option>
+        <option value="Expert">Expert</option>
+      </select>
+    </label>
+    <label>GitHub URL
+      <input name="github_url" type="url">
+    </label>
+    <label>Portfolio URL
+      <input name="portfolio_url" type="url">
+    </label>
+    <label class="wide">Skills (comma separated)
+      <input name="skills" placeholder="HTML, CSS, JavaScript">
+    </label>
+    
+    <button class="btn" type="submit" id="save-profile-btn">Save profile</button>
+    <p id="profile-message" class="form-message" aria-live="polite"></p>
+  </form>
+
+  <!-- ✅ Portfolio Items Section -->
+  <section class="panel" style="margin-top: 30px;">
+    <h2>Portfolio Work</h2>
+    <p class="muted" style="margin-bottom: 20px;">Show clients your best work by adding past projects.</p>
+    
+    <div class="form two-col" style="background: #0f172a; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+      <label>Project Title<input id="port_title" placeholder="e.g. E-commerce Website" required></label>
+      <label>Project Link<input id="port_link" type="url" placeholder="https://github.com/..."></label>
+      <label class="wide">Short Description<textarea id="port_desc" rows="2" placeholder="What did you build?"></textarea></label>
+      <button type="button" class="btn" id="add-portfolio-btn" style="background:#3498db; color:white;">+ Add to Portfolio</button>
+    </div>
+
+    <!-- Yahan items list hongi -->
+    <div id="portfolio-list" class="portfolio-grid">
+      <p class="muted">Loading portfolio...</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  SkillsBridge · Beyond Freelancing <span>Your Skills, Your Opportunities, Your Growth.</span>
+</footer>
+
+<script src="assets/js/app.js?v=20261223-3"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  // 1. Profile auto-fill
+  try {
+    const data = await request('me.php');
+    if (data.ok && data.profile) {
+      const p = data.profile;
+      const form = document.getElementById('profile-form');
+      if (form.elements['bio']) form.elements['bio'].value = p.bio || '';
+      if (form.elements['city']) form.elements['city'].value = p.city || '';
+      if (form.elements['country']) form.elements['country'].value = p.country || 'Pakistan';
+      if (form.elements['education']) form.elements['education'].value = p.education || '';
+      if (form.elements['experience_level']) form.elements['experience_level'].value = p.experience_level || 'Beginner';
+      if (form.elements['github_url']) form.elements['github_url'].value = p.github_url || '';
+      if (form.elements['portfolio_url']) form.elements['portfolio_url'].value = p.portfolio_url || '';
+      if (form.elements['skills']) form.elements['skills'].value = p.skills ? p.skills.join(', ') : '';
+    }
+  } catch (err) { console.warn(err); }
+
+  // 2. Load Portfolio
+  loadPortfolio();
+
+  // 3. Add Portfolio Logic
+  document.getElementById('add-portfolio-btn').addEventListener('click', async () => {
+    const title = document.getElementById('port_title').value.trim();
+    const desc = document.getElementById('port_desc').value.trim();
+    const link = document.getElementById('port_link').value.trim();
+
+    if (!title) return alert('Please enter a project title.');
+
+    const btn = document.getElementById('add-portfolio-btn');
+    btn.disabled = true; btn.textContent = 'Adding...';
+
+    try {
+      const j = await request('portfolio.php', 'POST', { title, description: desc, link });
+      alert(j.message);
+      document.getElementById('port_title').value = '';
+      document.getElementById('port_desc').value = '';
+      document.getElementById('port_link').value = '';
+      loadPortfolio(); 
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '+ Add to Portfolio';
+    }
+  });
+});
+
+async function loadPortfolio() {
+  const box = document.getElementById('portfolio-list');
+  if (!box) return;
+  try {
+    const me = await request('me.php');
+    const j = await request('portfolio.php?user_id=' + me.user.id);
+    
+    box.innerHTML = j.items.length 
+      ? j.items.map(item => `
+          <div class="port-card">
+            <h4>${safe(item.title)}</h4>
+            <p>${safe(item.description || '')}</p>
+            ${item.link ? `<a href="${safe(item.link)}" target="_blank" class="btn small" style="background:#6366f1; color:white;">View Project ↗</a>` : ''}
+          </div>
+        `).join('')
+      : '<p class="muted">No portfolio items yet. Add your first project above!</p>';
+  } catch (err) {
+    box.innerHTML = '<p class="muted">Error loading portfolio.</p>';
+  }
+}
+</script>
+</body>
+</html>

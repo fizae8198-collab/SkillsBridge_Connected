@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login | SkillsBridge</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">Skills<span>Bridge</span></a>
+  <nav>
+    <a href="projects.html">Projects</a>
+    <a href="services.html">Services</a>
+    <a href="profile.html">My Profile</a>
+    <a href="dashboard.html">Dashboard</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="login-link" href="login.html" id="auth-link">Login</a>
+    <a class="btn small" href="register.html">Join now</a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="auth-wrap">
+    <div class="auth-intro">
+      <span class="eyebrow">Welcome back</span>
+      <h1>Good to see<br><em>you again.</em></h1>
+      <p>Sign in to continue building your opportunities.</p>
+    </div>
+
+    <form class="panel form" id="login-form" novalidate>
+      <h2>Login</h2>
+      <label>Email address
+        <input type="email" name="email" required autocomplete="email">
+      </label>
+      <label>Password
+        <input type="password" name="password" required minlength="8" autocomplete="current-password">
+      </label>
+      <button class="btn full" type="submit" id="login-btn">Login to account</button>
+      <p class="form-message" id="form-message" aria-live="polite"></p>
+      <p class="muted">New to SkillsBridge? <a href="register.html">Create an account</a></p>
+    </form>
+  </section>
+</main>
+
+<footer class="footer">
+  SkillsBridge · Beyond Freelancing
+  <span>Your Skills, Your Opportunities, Your Growth.</span>
+</footer>
+
+<script src="assets/js/app.js?v=20261223-3"></script>
+
+
+<script>
+(function () {
+  const form = document.getElementById('login-form');
+  const msg  = document.getElementById('form-message');
+  const btn  = document.getElementById('login-btn');
+
+  if (!form) return;
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const email    = form.email.value.trim();
+    const password = form.password.value;
+
+    // Basic client-side validation
+    if (!email || !password) {
+      msg.style.color = '#c0392b';
+      msg.textContent = 'Please enter both email and password.';
+      return;
+    }
+
+    // Loading state
+    btn.disabled = true;
+    btn.textContent = 'Logging in...';
+    msg.style.color = '';
+    msg.textContent = '';
+
+    try {
+      const res = await fetch('api/login.php', {
+        method: 'POST',
+        credentials: 'same-origin',           // ✅ session cookie bhejne ke liye
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      let data;
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        throw new Error('Server did not return valid JSON. Check api/login.php path.');
+      }
+
+      if (res.ok && data.ok) {
+        
+        msg.style.color = '#27ae60';
+        msg.textContent = 'Login successful. Redirecting...';
+        setTimeout(function () {
+          window.location.href = 'dashboard.html';
+        }, 300);
+      } else {
+        msg.style.color = '#c0392b';
+        msg.textContent = data.message || 'Login failed. Please try again.';
+        btn.disabled = false;
+        btn.textContent = 'Login to account';
+      }
+    } catch (err) {
+      console.error('[login] error:', err);
+      msg.style.color = '#c0392b';
+      msg.textContent = err.message || 'Network error. Please check your connection.';
+      btn.disabled = false;
+      btn.textContent = 'Login to account';
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

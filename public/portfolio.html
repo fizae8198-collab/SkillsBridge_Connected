@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Portfolio | SkillsBridge</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="index.html">Skills<span>Bridge</span></a>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="profile.html">My Profile</a>
+            <a href="portfolio.html" style="color:var(--cyan);">My Portfolio</a>
+            <a href="projects.html">Projects</a>
+        </nav>
+        <button id="logout-btn" class="btn ghost small">Logout</button>
+    </header>
+
+    <main class="container" style="padding: 40px 0;">
+        <div class="page-heading">
+            <span class="eyebrow">SHOWCASE YOUR WORK</span>
+            <h1>My <em>Portfolio</em></h1>
+            <p>Add your MERN stack projects, links, and screenshots to impress clients.</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Form to add portfolio item -->
+            <section class="panel">
+                <h2>Add New Project</h2>
+                <form id="portfolio-form" class="form">
+                    <label>Project Title
+                        <input type="text" name="title" placeholder="e.g. E-commerce React App" required>
+                    </label>
+                    <label>Project Link (Live or GitHub)
+                        <input type="url" name="link" placeholder="https://github.com/your-project">
+                    </label>
+                    <label>Image URL (Screenshot link)
+                        <input type="url" name="image" placeholder="https://image-link.com/photo.jpg">
+                    </label>
+                    <label>Description
+                        <textarea name="description" rows="3" placeholder="Built with React, Node.js and MongoDB..."></textarea>
+                    </label>
+                    <button type="submit" class="btn full">Add to Portfolio</button>
+                    <p id="form-message" class="form-message"></p>
+                </form>
+            </section>
+
+            <!-- Display Portfolio Items -->
+            <section class="panel">
+                <h2>My Work</h2>
+                <div id="portfolio-list" style="display:flex; flex-direction:column; gap:15px; margin-top:20px;">
+                    <!-- Items will load here -->
+                    <p class="muted">Loading projects...</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="assets/js/app.js?v=20261223-3"></script>
+    <script>
+        // Fetch and display portfolio items
+        async function loadPortfolio() {
+            const list = document.getElementById('portfolio-list');
+            try {
+                const res = await request('portfolio.php');
+                if (res.items.length === 0) {
+                    list.innerHTML = '<p class="muted">No projects added yet. Add your first project!</p>';
+                    return;
+                }
+                list.innerHTML = res.items.map(item => `
+                    <div class="project-card" style="padding: 15px;">
+                        ${item.image ? `<img src="${item.image}" style="width:100%; height:150px; object-fit:cover; border-radius:8px; margin-bottom:10px;">` : ''}
+                        <h3>${safe(item.title)}</h3>
+                        <p style="font-size:13px;">${safe(item.description || '')}</p>
+                        ${item.link ? `<a href="${safe(item.link)}" target="_blank" class="text-link">View Project →</a>` : ''}
+                    </div>
+                `).join('');
+            } catch (e) {
+                list.innerHTML = `<p class="form-message error">${e.message}</p>`;
+            }
+        }
+
+        // Handle form submit
+        document.getElementById('portfolio-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('form-message');
+            try {
+                const data = Object.fromEntries(new FormData(e.target).entries());
+                const res = await request('portfolio.php', 'POST', data);
+                msg.textContent = res.message;
+                msg.classList.remove('error');
+                e.target.reset();
+                loadPortfolio(); // Refresh list
+            } catch (err) {
+                msg.textContent = err.message;
+                msg.classList.add('error');
+            }
+        });
+
+        // Load on page start
+        document.addEventListener('DOMContentLoaded', loadPortfolio);
+    </script>
+</body>
+</html>
