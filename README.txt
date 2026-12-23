@@ -10,6 +10,11 @@ RUN IN XAMPP
 5. Open http://localhost/SkillsBridge_Connected/public/
 6. Register a Client + Freelancer account. Add skills in My Profile. Post a project from Projects. Register a second account with matching skills and apply. The client receives a dashboard notification and can read the freelancer's proposal in Dashboard.
 
+VERCEL DEPLOYMENT
+- Set Vercel Root Directory to the repository root so it can see Dockerfile and Caddyfile. Vercel will build the PHP site with FrankenPHP.
+- Add DB_HOST, DB_NAME, DB_USER, DB_PASS and DB_PORT under Project Settings > Environment Variables. Use a hosted MySQL database; 127.0.0.1 is only for local XAMPP.
+- Import database.sql into that hosted database for a fresh install, then redeploy. Never put production DB credentials in source files.
+
 DATABASE LOCATION AND VIEWING DATA
 - MySQL stores this app's data in the `skillsbridge` database on the server configured in public/config/config.php; it is not stored in a PHP file.
 - To view it, open http://localhost/phpmyadmin/, select `skillsbridge` in the left sidebar, then open tables such as users, projects, applications, milestones, wallets, transactions, disputes and platform_ledger. The SQL tab can run read-only queries such as `SELECT * FROM projects;`.
