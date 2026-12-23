@@ -11,7 +11,8 @@ RUN IN XAMPP
 6. Register a Client + Freelancer account. Add skills in My Profile. Post a project from Projects. Register a second account with matching skills and apply. The client receives a dashboard notification and can read the freelancer's proposal in Dashboard.
 
 VERCEL DEPLOYMENT
-- Set Vercel Root Directory to the repository root so it can see Dockerfile and Caddyfile. Vercel will build the PHP site with FrankenPHP.
+- Set Vercel Root Directory to `public` for the current `skillsbridgeconnected-public` project. That folder has its own Dockerfile and Caddyfile so PHP executes instead of being served as source.
+- If the Vercel Root Directory is the repository root instead, use the Dockerfile and Caddyfile in the repository root.
 - Add DB_HOST, DB_NAME, DB_USER, DB_PASS and DB_PORT under Project Settings > Environment Variables. Use a hosted MySQL database; 127.0.0.1 is only for local XAMPP.
 - Import database.sql into that hosted database for a fresh install, then redeploy. Never put production DB credentials in source files.
 
